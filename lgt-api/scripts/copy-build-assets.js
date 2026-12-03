@@ -6,7 +6,14 @@ const projectRoot = path.resolve(__dirname, '..');
 const assets = [
   ['src/views', 'dist/views'],
   ['src/public', 'dist/public'],
+  ['src/generated/prisma', 'dist/generated/prisma'],
 ];
+
+if (!fs.existsSync(path.join(projectRoot, 'src', 'generated', 'prisma', 'index.js'))) {
+  throw new Error(
+    'Generated Prisma Client is missing. Run npm run prisma:generate before building the API.',
+  );
+}
 
 for (const [from, to] of assets) {
   const source = path.join(projectRoot, from);

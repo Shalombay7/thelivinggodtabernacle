@@ -90,9 +90,14 @@ export function InstallPrompt({ firstVisit, message }: { firstVisit: boolean; me
       <div className="flex items-start gap-3">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-900 text-sm font-bold tracking-tight text-[#e4c47f]" aria-hidden="true">TLG</div>
         <div className="min-w-0 flex-1 pr-5">
-          <h2 className="text-sm font-bold text-emerald-950">{firstVisit ? "A promise for this generation" : message.heading}</h2>
-          <p className="mt-1 text-xs leading-5 text-stone-600">{firstVisit ? "Malachi 4:5–6 speaks of turning hearts back to God’s Word. Take a moment to reflect, then keep Scripture close by adding this app to your home screen." : `“${message.verse}” — ${message.reference}`}</p>
-          {firstVisit && <Link href="/malachi-4-5-6/" className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-emerald-800 underline decoration-emerald-800/40 underline-offset-4 hover:text-emerald-950">Read Malachi 4:5–6 <span aria-hidden="true" className="ml-1">→</span></Link>}
+          <h2 className="text-sm font-bold text-emerald-950">{firstVisit ? "Our foundation scripture" : message.heading}</h2>
+          {firstVisit ? <>
+            <blockquote className="mt-2 text-xs leading-5 text-stone-700">
+              “Behold, I will send you Elijah the prophet before the coming of the great and dreadful day of the LORD: And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers, lest I come and smite the earth with a curse.”
+            </blockquote>
+            <p className="mt-1 text-[11px] font-semibold text-emerald-900">Malachi 4:5–6 · King James Version</p>
+            <Link href="/malachi-4-5-6/" className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-emerald-800 underline decoration-emerald-800/40 underline-offset-4 hover:text-emerald-950">Read the full teaching <span aria-hidden="true" className="ml-1">→</span></Link>
+          </> : <p className="mt-1 text-xs leading-5 text-stone-600">“{message.verse}” — {message.reference}</p>}
         </div>
         <button type="button" onClick={dismiss} className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700" aria-label="Not now">×</button>
       </div>

@@ -2,6 +2,7 @@ import { navigationItems } from "@/features/home/content";
 import type { ChurchInfo } from "@/features/home/types";
 import { getAbsoluteUrl } from "@/features/home/data";
 import { SmartLink } from "@/components/home/smart-link";
+import { SiteThemeToggle } from "@/components/home/site-theme";
 
 interface SiteHeaderProps {
   serviceName: string;
@@ -46,6 +47,7 @@ export function SiteHeader({ serviceName, churchInfo }: SiteHeaderProps) {
           >
             Watch Live
           </SmartLink>
+          <SiteThemeToggle />
         </nav>
       </div>
     </header>

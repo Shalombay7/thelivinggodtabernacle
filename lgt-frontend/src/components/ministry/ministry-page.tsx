@@ -3,6 +3,7 @@ import type { SourceArchiveEntry } from "@/features/ministry/archive-data";
 import { sourceArchive as allSourceArchive } from "@/features/ministry/archive-data";
 import { SourceContentSection } from "@/components/ministry/source-content-page";
 import { SmartLink } from "@/components/home/smart-link";
+import { SiteThemeToggle } from "@/components/home/site-theme";
 
 interface MinistryPageProps {
   page: MinistryPage;
@@ -46,6 +47,7 @@ export function MinistryPage({ page, sourceEntry }: MinistryPageProps) {
                   {item.label}
                 </SmartLink>
               ))}
+              <SiteThemeToggle />
             </nav>
           </div>
         </header>

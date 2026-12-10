@@ -135,6 +135,94 @@ a {
   color: var(--color-primary-strong);
 }
 
+html[data-theme="dark"]:not(:has(.dashboard-root)) {
+  color-scheme: dark;
+  --background: #101522;
+  --foreground: #edf0f8;
+  --color-surface: #101522;
+  --color-surface-strong: #242c3d;
+  --color-surface-soft: #1b2333;
+  --color-ink: #edf0f8;
+  --color-primary: #a9c3f2;
+  --color-primary-strong: #c8d8f5;
+  --color-primary-soft: #273750;
+  --color-secondary: #c2a1e2;
+  --color-secondary-soft: #30283d;
+  --color-accent: #e0bd68;
+  --color-accent-soft: #3c3422;
+  --color-muted: #c1c8d7;
+  --color-muted-soft: #9da7bb;
+  --color-alert: #f18b8b;
+  --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.2);
+  --shadow-strong: 0 32px 90px rgba(0, 0, 0, 0.32);
+  background: #101522;
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) .professional-panel {
+  border-color: rgba(192, 207, 237, 0.13);
+  background: rgba(27, 35, 51, 0.96);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) .section-card-soft,
+html[data-theme="dark"]:not(:has(.dashboard-root)) .section-card-warm,
+html[data-theme="dark"]:not(:has(.dashboard-root)) .glass-panel {
+  border-color: rgba(192, 207, 237, 0.14);
+  background: linear-gradient(135deg, rgba(35, 43, 61, 0.98), rgba(39, 37, 54, 0.95));
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) .archive-content :where(h1, h2, h3, h4, h5, h6),
+html[data-theme="dark"]:not(:has(.dashboard-root)) .archive-content blockquote {
+  color: var(--color-primary-strong);
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) .nav-link:hover {
+  background: rgba(193, 204, 235, 0.1);
+  color: var(--color-primary-strong);
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) .theme-toggle {
+  border-color: rgba(192, 207, 237, 0.25);
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class~="bg-white"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="bg-white/"] {
+  background-color: #242c3d !important;
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="bg-stone-50"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="bg-stone-100"] {
+  background-color: #242c3d !important;
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="text-stone-"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="text-slate-"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="text-gray-"] {
+  color: #c1c8d7 !important;
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="text-emerald-950"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="text-emerald-900"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="text-emerald-800"] {
+  color: #d9c9ef !important;
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="border-stone-"],
+html[data-theme="dark"]:not(:has(.dashboard-root)) [class*="border-emerald-"] {
+  border-color: rgba(192, 207, 237, 0.16) !important;
+}
+
+html[data-theme="dark"]:not(:has(.dashboard-root)) input,
+html[data-theme="dark"]:not(:has(.dashboard-root)) textarea,
+html[data-theme="dark"]:not(:has(.dashboard-root)) select {
+  color-scheme: dark;
+}
+
 .skip-link:focus-visible {
   transform: translateY(0);
 }

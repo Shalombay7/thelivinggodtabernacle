@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AudioArchive } from "@/components/ministry/audio-archive";
 import type { ArchiveTrack } from "@/features/ministry/archive-data";
+import { SiteThemeToggle } from "@/components/home/site-theme";
 
 type Asset = { id: string; title: string; kind: "audio" | "video" | "image"; mimeType: string; size: number; url: string };
 type Playlist = { id: string; slug: string; title: string; year: number | null; description: string; replaceExisting: boolean; media: Asset[] };
@@ -44,7 +45,10 @@ export function PublicPlaylistLibrary() {
   }, []);
   return <main id="main-content" className="min-h-screen bg-[var(--color-surface)] px-5 py-10 text-[var(--color-ink)] sm:px-8">
     <div className="mx-auto max-w-5xl">
-      <a href="/sermons/" className="interactive-link text-sm">← Back to sermons</a>
+      <div className="flex items-center justify-between gap-4">
+        <a href="/sermons/" className="interactive-link text-sm">← Back to sermons</a>
+        <SiteThemeToggle />
+      </div>
       <p className="eyebrow mt-7">Sermon archive</p>
       <h1 className="mt-2 font-[family-name:var(--font-heading)] text-4xl text-[var(--color-primary)] sm:text-5xl">Audio and media playlists</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-muted)]">Browse recordings and ministry media added by the church team.</p>

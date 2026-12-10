@@ -3,6 +3,7 @@ import { ministryNavigation } from "@/features/ministry/content";
 import { AudioArchive } from "@/components/ministry/audio-archive";
 import { SmartLink } from "@/components/home/smart-link";
 import { UploadedPlaylistMedia } from "@/components/ministry/public-playlists";
+import { SiteThemeToggle } from "@/components/home/site-theme";
 
 function keepLegacyMessageLocal(entry: SourceArchiveEntry) {
   if (entry.appPath !== "/message") return entry.content;
@@ -41,6 +42,7 @@ export function SourceContentPage({ entry }: { entry: SourceArchiveEntry }) {
             </SmartLink>
             <nav aria-label="Primary" className="flex flex-wrap gap-1 text-sm font-medium text-[var(--color-muted)]">
               {ministryNavigation.map((item) => <SmartLink key={item.href} href={item.href} className="nav-link">{item.label}</SmartLink>)}
+              <SiteThemeToggle />
             </nav>
           </div>
         </header>

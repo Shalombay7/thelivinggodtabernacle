@@ -112,11 +112,11 @@ export function WelcomeMessage({ firstVisit, message }: { firstVisit: boolean; m
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            href="/sermons"
+            href={firstVisit ? "/malachi-4-5-6/" : "/sermons"}
             onClick={dismiss}
             className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#d0a64f] px-6 py-3 text-sm font-bold text-[#17271e] shadow-lg shadow-black/10 transition hover:bg-[#e1bc6a] focus-visible:outline-white sm:w-auto"
           >
-            Explore the sermons <span aria-hidden="true" className="ml-2">→</span>
+            {firstVisit ? "Read Malachi 4:5–6" : "Explore the sermons"} <span aria-hidden="true" className="ml-2">→</span>
           </Link>
           <button
             type="button"

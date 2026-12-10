@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { VisitorMessage } from "@/components/home/visitor-notifications";
 
 const DISMISSED_KEY = "tlg-install-prompt-dismissed";
@@ -91,6 +92,7 @@ export function InstallPrompt({ firstVisit, message }: { firstVisit: boolean; me
         <div className="min-w-0 flex-1 pr-5">
           <h2 className="text-sm font-bold text-emerald-950">{firstVisit ? "A promise for this generation" : message.heading}</h2>
           <p className="mt-1 text-xs leading-5 text-stone-600">{firstVisit ? "Malachi 4:5–6 speaks of turning hearts back to God’s Word. Take a moment to reflect, then keep Scripture close by adding this app to your home screen." : `“${message.verse}” — ${message.reference}`}</p>
+          {firstVisit && <Link href="/malachi-4-5-6/" className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-emerald-800 underline decoration-emerald-800/40 underline-offset-4 hover:text-emerald-950">Read Malachi 4:5–6 <span aria-hidden="true" className="ml-1">→</span></Link>}
         </div>
         <button type="button" onClick={dismiss} className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700" aria-label="Not now">×</button>
       </div>

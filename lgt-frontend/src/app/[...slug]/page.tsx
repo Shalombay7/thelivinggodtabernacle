@@ -15,6 +15,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   const paths = [
+    ["malachi-4-5-6"],
     ...getMinistrySlugs().map((slug) => [slug]),
     ...sourceArchive
       .map((entry) => entry.appPath.split("/").filter(Boolean))
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const route = slug.join("/");
   const page = slug.length === 1 ? getMinistryPage(slug[0]) : undefined;
-  const archivePage = getSourceArchiveEntry(`/${route}`);
+  const archivePath = route === "malachi-4-5-6" ? "/message" : `/${route}`;
+  const archivePage = getSourceArchiveEntry(archivePath);
 
   if (!page && !archivePage) {
     return {};
@@ -44,7 +46,8 @@ export default async function Page({ params }: PageProps) {
   const { slug } = await params;
   const route = slug.join("/");
   const page = slug.length === 1 ? getMinistryPage(slug[0]) : undefined;
-  const archivePage = getSourceArchiveEntry(`/${route}`);
+  const archivePath = route === "malachi-4-5-6" ? "/message" : `/${route}`;
+  const archivePage = getSourceArchiveEntry(archivePath);
 
   if (page) return <MinistryPage page={page} sourceEntry={archivePage} />;
   if (archivePage) return <SourceContentPage entry={archivePage} />;

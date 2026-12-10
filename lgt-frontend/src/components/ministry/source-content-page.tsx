@@ -4,7 +4,16 @@ import { AudioArchive } from "@/components/ministry/audio-archive";
 import { SmartLink } from "@/components/home/smart-link";
 import { UploadedPlaylistMedia } from "@/components/ministry/public-playlists";
 
+function keepLegacyMessageLocal(entry: SourceArchiveEntry) {
+  if (entry.appPath !== "/message") return entry.content;
+  return entry.content.replace(
+    /<h5>\s*<img\b[^>]*src=["']https?:\/\/thelivinggodtabernacle\.org\/wp-content\/uploads\/[^"']+["'][^>]*>\s*<\/h5>/gi,
+    "",
+  );
+}
+
 export function SourceContentPage({ entry }: { entry: SourceArchiveEntry }) {
+  const content = keepLegacyMessageLocal(entry);
   const parts = entry.appPath.split("/").filter(Boolean).slice(0, -1);
   let parentHref = "/resources";
   while (parts.length) {
@@ -45,7 +54,7 @@ export function SourceContentPage({ entry }: { entry: SourceArchiveEntry }) {
             <h1 className="mt-3 max-w-5xl font-[family-name:var(--font-heading)] text-4xl leading-tight text-[var(--color-primary)] sm:text-5xl">{entry.title}</h1>
             {entry.date && <p className="mt-3 text-sm text-[var(--color-muted-soft)]">{new Date(entry.date).toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</p>}
           </header>
-          <div className="archive-content px-6 py-7 sm:px-9 sm:py-9" dangerouslySetInnerHTML={{ __html: entry.content }} />
+          <div className="archive-content px-6 py-7 sm:px-9 sm:py-9" dangerouslySetInnerHTML={{ __html: content }} />
           {entry.appPath === "/sermons/audio-sermon-2025" ? <div className="px-6 pb-8 sm:px-9"><UploadedPlaylistMedia slug="audio-sermon-2025" fallbackTracks={entry.audioTracks ?? []} /></div> : entry.audioTracks?.length ? <div className="px-6 pb-8 sm:px-9"><AudioArchive tracks={entry.audioTracks} /></div> : null}
           {entry.appPath === "/sermons" ? <div className="px-6 pb-8 sm:px-9"><SmartLink href="/sermons/playlists" className="inline-flex items-center rounded-lg bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white">Open audio and media playlists <span className="ml-2" aria-hidden="true">→</span></SmartLink></div> : null}
         </article>

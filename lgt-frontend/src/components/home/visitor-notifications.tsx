@@ -45,6 +45,6 @@ export function VisitorNotifications() {
   const activeMessage = firstVisit ? FIRST_MESSAGE : message;
   return <>
     <WelcomeMessage firstVisit={firstVisit} message={activeMessage} />
-    <InstallPrompt firstVisit={firstVisit} message={activeMessage} />
+    <InstallPrompt />
   </>;
 }

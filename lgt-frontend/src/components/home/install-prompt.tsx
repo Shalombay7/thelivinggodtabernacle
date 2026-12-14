@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import type { VisitorMessage } from "@/components/home/visitor-notifications";
 
-const DISMISSED_KEY = "tlg-install-prompt-dismissed";
+const DISMISSED_KEY = "tlg-install-prompt-dismissed-v2";
 
 type InstallChoice = { outcome: "accepted" | "dismissed"; platform: string };
 type InstallPromptEvent = Event & {
@@ -17,7 +15,7 @@ function isIosDevice() {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
-export function InstallPrompt({ firstVisit, message }: { firstVisit: boolean; message: VisitorMessage }) {
+export function InstallPrompt() {
   const [visible, setVisible] = useState(false);
   const [ios, setIos] = useState(false);
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
@@ -44,11 +42,12 @@ export function InstallPrompt({ firstVisit, message }: { firstVisit: boolean; me
 
     const showTimer = window.setTimeout(() => {
       if (window.sessionStorage.getItem(DISMISSED_KEY) !== "true") setVisible(true);
-    }, 4500);
+    }, 2500);
 
     function onBeforeInstall(event: Event) {
       event.preventDefault();
       setInstallEvent(event as InstallPromptEvent);
+      setShowInstructions(false);
       if (window.sessionStorage.getItem(DISMISSED_KEY) !== "true") setVisible(true);
     }
 
@@ -90,32 +89,26 @@ export function InstallPrompt({ firstVisit, message }: { firstVisit: boolean; me
       <div className="flex items-start gap-3">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-900 text-sm font-bold tracking-tight text-[#e4c47f]" aria-hidden="true">TLG</div>
         <div className="min-w-0 flex-1 pr-5">
-          <h2 className="text-sm font-bold text-emerald-950">{firstVisit ? "Our foundation scripture" : message.heading}</h2>
-          {firstVisit ? <>
-            <blockquote className="mt-2 text-xs leading-5 text-stone-700">
-              “Behold, I will send you Elijah the prophet before the coming of the great and dreadful day of the LORD: And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers, lest I come and smite the earth with a curse.”
-            </blockquote>
-            <p className="mt-1 text-[11px] font-semibold text-emerald-900">Malachi 4:5–6 · King James Version</p>
-            <Link href="/malachi-4-5-6/" className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-emerald-800 underline decoration-emerald-800/40 underline-offset-4 hover:text-emerald-950">Read the full teaching <span aria-hidden="true" className="ml-1">→</span></Link>
-          </> : <p className="mt-1 text-xs leading-5 text-stone-600">“{message.verse}” — {message.reference}</p>}
+          <h2 className="text-sm font-bold text-emerald-950">Install The Living God Tabernacle</h2>
+          <p className="mt-1 text-xs leading-5 text-stone-600">Keep Scripture, sermons, and prayer one tap away.</p>
         </div>
         <button type="button" onClick={dismiss} className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700" aria-label="Not now">×</button>
       </div>
 
-      <button type="button" onClick={install} className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-emerald-700">
-        {installEvent ? "Install app" : ios ? "Show iPhone / iPad install steps" : "Install app"}
+      <p className="mt-3 rounded-lg bg-[var(--color-surface)] px-3 py-2 text-xs leading-5 text-stone-700">
+        {installEvent ? "Tap Install app and confirm in your browser." : ios ? "On iPhone: Safari → Share ↑ → Add to Home Screen → Add." : "Open your browser menu ⋮ and choose Install app or Add to Home Screen."}
+      </p>
+
+      <button type="button" onClick={install} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-emerald-700">
+        {installEvent ? "Install app" : showInstructions ? "Hide install help" : ios ? "Quick iPhone install help" : "Quick Android install help"}
       </button>
 
       {showInstructions && (
         <div className="mt-3 rounded-lg bg-[var(--color-surface)] p-3 text-xs leading-5 text-stone-700" role="status">
           {ios ? (
-            <ol className="list-inside list-decimal space-y-1">
-              <li>Open this page in Safari, then tap the <strong>Share</strong> button.</li>
-              <li>Scroll the share menu and tap <strong>Add to Home Screen</strong>.</li>
-              <li>Tap <strong>Add</strong> to finish.</li>
-            </ol>
+            <p>In Safari, tap <strong>Share ↑</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. If you are in another iPhone browser, open this page in Safari first.</p>
           ) : (
-            <p>Open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. If neither option appears, try Chrome on Android.</p>
+            <p>Tap the browser menu <strong>⋮</strong>, then choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>. Chrome offers a direct install prompt when available.</p>
           )}
         </div>
       )}

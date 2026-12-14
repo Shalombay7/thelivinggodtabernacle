@@ -1,2 +1,2 @@
-:HL["/_next/static/css/747b1abb94b34b3d.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"slug","param":{"type":"c","key":"teachings/music-the-sound-and-the-unsound/spiritual-roots","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"pLeNmTglLPLNu74uejr0M"}
+:HL["/_next/static/css/02e8378efde29db7.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"slug","param":{"type":"c","key":"teachings/music-the-sound-and-the-unsound/spiritual-roots","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"D-XiwwiNW55WA8l8dotJi"}

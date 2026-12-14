@@ -4,6 +4,7 @@ import { AudioArchive } from "@/components/ministry/audio-archive";
 import { SmartLink } from "@/components/home/smart-link";
 import { UploadedPlaylistMedia } from "@/components/ministry/public-playlists";
 import { SiteThemeToggle } from "@/components/home/site-theme";
+import { ArticleReadAloud } from "@/components/ministry/article-read-aloud";
 
 function keepLegacyMessageLocal(entry: SourceArchiveEntry) {
   if (entry.appPath !== "/message") return entry.content;
@@ -51,6 +52,8 @@ export function SourceContentPage({ entry }: { entry: SourceArchiveEntry }) {
           <SmartLink href={parentHref} className="interactive-link">Back to {parentHref === "/resources" ? "resources" : parentHref.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}</SmartLink>
         </nav>
 
+        {isMalachiPage && <ArticleReadAloud html={content} />}
+
         <article className="professional-panel overflow-hidden">
           <header className="border-b border-[rgba(54,85,143,0.1)] px-6 py-8 sm:px-9 sm:py-10">
             {isMalachiPage ? <>
@@ -69,10 +72,37 @@ export function SourceContentPage({ entry }: { entry: SourceArchiveEntry }) {
             </>}
           </header>
           {entry.appPath === "/sermons/audio-sermon-2025" ? <div className="border-b border-[rgba(54,85,143,0.1)] px-6 py-6 sm:px-9"><UploadedPlaylistMedia slug="audio-sermon-2025" fallbackTracks={entry.audioTracks ?? []} /></div> : entry.audioTracks?.length ? <div className="border-b border-[rgba(54,85,143,0.1)] px-6 py-6 sm:px-9"><AudioArchive tracks={entry.audioTracks} /></div> : null}
-          {isMalachiPage ? <details id="full-teaching" className="group border-b border-[rgba(54,85,143,0.1)] px-6 py-5 sm:px-9">
-            <summary className="cursor-pointer list-none text-base font-semibold text-[var(--color-primary)] marker:hidden">Read the full teaching <span className="ml-2 text-sm text-[var(--color-muted-soft)] group-open:hidden">＋</span><span className="ml-2 hidden text-sm text-[var(--color-muted-soft)] group-open:inline">−</span></summary>
-            <div className="archive-content pt-5" dangerouslySetInnerHTML={{ __html: content }} />
-          </details> : <div className="archive-content px-6 py-7 sm:px-9 sm:py-9" dangerouslySetInnerHTML={{ __html: content }} />}
+          {isMalachiPage ? <>
+            <section className="border-b border-[rgba(54,85,143,0.1)] px-6 py-7 sm:px-9 sm:py-9">
+              <p className="eyebrow">A simple reading guide</p>
+              <h2 className="mt-2 font-[family-name:var(--font-heading)] text-3xl text-[var(--color-primary)]">A promise of restoration</h2>
+              <p className="mt-4 max-w-4xl text-base leading-7 text-[var(--color-muted)]">Malachi closes the Old Testament with a promise about a messenger and the turning of hearts across generations. Read the two verses slowly, then explore the Bible passages and full teaching below.</p>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <article className="section-card-soft rounded-xl p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">Verse 5 · The promise</p>
+                  <p className="mt-3 text-sm leading-6 text-[var(--color-muted)]">“Behold, I will send you Elijah the prophet before the coming of the great and dreadful day of the LORD.”</p>
+                </article>
+                <article className="section-card-warm rounded-xl p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">Verse 6 · The turning</p>
+                  <p className="mt-3 text-sm leading-6 text-[var(--color-muted)]">“And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers.”</p>
+                </article>
+              </div>
+              <div className="mt-6 rounded-xl border border-[rgba(54,85,143,0.12)] bg-[var(--color-surface-soft)] p-5">
+                <h3 className="font-semibold text-[var(--color-primary)]">Questions to consider</h3>
+                <ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-6 text-[var(--color-muted)]">
+                  <li>What does Malachi say will happen before the day of the LORD?</li>
+                  <li>What does it mean for hearts to turn between parents and children?</li>
+                  <li>How do Luke 1:17 and Matthew 17:10–13 refer back to this promise?</li>
+                </ul>
+              </div>
+              <a href="#full-teaching" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90">Continue to the full teaching <span aria-hidden="true" className="ml-2">↓</span></a>
+            </section>
+            <section id="full-teaching" aria-labelledby="full-teaching-title" className="px-6 py-7 sm:px-9 sm:py-9">
+              <p className="eyebrow">From the ministry archive</p>
+              <h2 id="full-teaching-title" className="mt-2 font-[family-name:var(--font-heading)] text-3xl text-[var(--color-primary)]">Full teaching on Malachi 4:5–6</h2>
+              <div className="archive-content mt-5" dangerouslySetInnerHTML={{ __html: content }} />
+            </section>
+          </> : <div className="archive-content px-6 py-7 sm:px-9 sm:py-9" dangerouslySetInnerHTML={{ __html: content }} />}
           {entry.appPath === "/sermons" ? <div className="px-6 pb-8 sm:px-9"><SmartLink href="/sermons/playlists" className="inline-flex items-center rounded-lg bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white">Open audio and media playlists <span className="ml-2" aria-hidden="true">→</span></SmartLink></div> : null}
         </article>
         <footer className="py-7 text-center text-xs text-[var(--color-muted-soft)]">The Living God Tabernacle · Ministry archive</footer>

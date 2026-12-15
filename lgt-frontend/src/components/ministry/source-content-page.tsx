@@ -7,11 +7,34 @@ import { SiteThemeToggle } from "@/components/home/site-theme";
 import { ArticleReadAloud } from "@/components/ministry/article-read-aloud";
 
 function keepLegacyMessageLocal(entry: SourceArchiveEntry) {
-  if (entry.appPath !== "/message") return entry.content;
-  return entry.content.replace(
+  let content = entry.content;
+  if (entry.appPath === "/message") {
+    content = content.replace(
+      /<h6\b[^>]*>\s*<b>\s*&nbsp;?MALACHI\s+4:5\s*[-–]\s*6\??\s*<\/b>\s*<\/h6>\s*<p>\s*<\/p>\s*<p\b[^>]*>[\s\S]*?<\/p>\s*<h6\b[^>]*>[\s\S]*?<\/h6>/i,
+      "",
+    );
+    content = content.replace(
     /<h5>\s*<img\b[^>]*src=["']https?:\/\/thelivinggodtabernacle\.org\/wp-content\/uploads\/[^"']+["'][^>]*>\s*<\/h5>/gi,
     "",
-  );
+    );
+  }
+
+  const openingHeading = content.match(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/i);
+  if (openingHeading && normalizeTitle(openingHeading[0]) === normalizeTitle(entry.title)) {
+    content = content.replace(openingHeading[0], "");
+  }
+  return content;
+}
+
+function normalizeTitle(value: string) {
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCharCode(parseInt(code, 16)))
+    .replace(/[^\p{L}\p{N}]/gu, "")
+    .toLowerCase();
 }
 
 export function SourceContentPage({ entry }: { entry: SourceArchiveEntry }) {

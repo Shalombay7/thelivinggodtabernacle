@@ -28,7 +28,4 @@ export function getSourceArchiveEntry(path: string) {
   return sourceArchiveByPath.get(path.replace(/\/+$/, "") || "/");
 }
 
-export function getSourceHomepageEntry() {
-  return getSourceArchiveEntry("/");
-}
 

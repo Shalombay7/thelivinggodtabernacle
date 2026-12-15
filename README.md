@@ -1,5 +1,15 @@
 # LGT API
 
+## Frontend release and deployment
+
+Build the frontend, sync its static export into the API package, and build the API before committing a release:
+
+```bash
+npm run release:build
+```
+
+Commit and push the resulting changes, including `lgt-api/src/next-site`. On the hosting account, pull the commit and run the API build and view verification before restarting Passenger.
+
 Backend API for The Living God Tabernacle.
 
 ## Requirements

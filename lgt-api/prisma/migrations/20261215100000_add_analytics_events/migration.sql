@@ -1,0 +1,23 @@
+CREATE TABLE `AnalyticsEvent` (
+  `id` VARCHAR(191) NOT NULL,
+  `visitorHash` VARCHAR(64) NULL,
+  `sessionHash` VARCHAR(64) NULL,
+  `pagePath` VARCHAR(500) NOT NULL,
+  `source` VARCHAR(120) NOT NULL,
+  `referrerHost` VARCHAR(255) NULL,
+  `campaignSource` VARCHAR(120) NULL,
+  `campaignMedium` VARCHAR(120) NULL,
+  `campaignName` VARCHAR(160) NULL,
+  `searchTerm` VARCHAR(255) NULL,
+  `countryCode` VARCHAR(8) NULL,
+  `city` VARCHAR(120) NULL,
+  `deviceType` VARCHAR(20) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `AnalyticsEvent_createdAt_idx` (`createdAt`),
+  INDEX `AnalyticsEvent_source_createdAt_idx` (`source`, `createdAt`),
+  INDEX `AnalyticsEvent_pagePath_createdAt_idx` (`pagePath`, `createdAt`),
+  INDEX `AnalyticsEvent_countryCode_createdAt_idx` (`countryCode`, `createdAt`),
+  INDEX `AnalyticsEvent_visitorHash_createdAt_idx` (`visitorHash`, `createdAt`),
+  INDEX `AnalyticsEvent_sessionHash_createdAt_idx` (`sessionHash`, `createdAt`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

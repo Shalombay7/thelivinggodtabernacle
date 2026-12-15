@@ -2,13 +2,25 @@
 
 ## Frontend release and deployment
 
-Build the frontend, sync its static export into the API package, and build the API before committing a release:
+Generate Prisma Client, build the frontend, sync its static export into the API package, and build the API before committing a release:
 
 ```bash
 npm run release:build
 ```
 
 Commit and push the resulting changes, including `lgt-api/src/next-site`. On the hosting account, pull the commit and run the API build and view verification before restarting Passenger.
+
+For releases that add a Prisma migration, run the following from the repository root on the hosting account after pulling and before restarting Passenger:
+
+```bash
+npm run prisma:generate -w lgt-api
+npm run prisma:migrate:deploy -w lgt-api
+npm run build
+npm run verify:views -w lgt-api
+touch /home/thelivin/app.thelivinggodtabernacle.org/lgt-api/tmp/restart.txt
+```
+
+The analytics migration creates an empty event table, so its counters begin at zero. It preserves uploaded media, playlists, and ministry content.
 
 Backend API for The Living God Tabernacle.
 

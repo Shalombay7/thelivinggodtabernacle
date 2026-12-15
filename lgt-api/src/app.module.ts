@@ -5,6 +5,7 @@ import { validateEnv } from './config/validation';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { HealthModule } from './health/health.module';
 import { AdminMediaController, PublicMediaController } from './media/media.controller';
+import { AdminAnalyticsController, PublicAnalyticsController } from './analytics/analytics.controller';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -16,7 +17,7 @@ import { PrismaModule } from './prisma/prisma.module';
     HealthModule,
     PrismaModule,
   ],
-  controllers: [AppController, AdminMediaController, PublicMediaController],
+  controllers: [AppController, AdminMediaController, PublicMediaController, AdminAnalyticsController, PublicAnalyticsController],
   providers: [],
 })
 export class AppModule implements NestModule {

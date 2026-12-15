@@ -229,6 +229,23 @@ exports.Prisma.PlaylistMediaScalarFieldEnum = {
   orderIndex: 'orderIndex'
 };
 
+exports.Prisma.AnalyticsEventScalarFieldEnum = {
+  id: 'id',
+  visitorHash: 'visitorHash',
+  sessionHash: 'sessionHash',
+  pagePath: 'pagePath',
+  source: 'source',
+  referrerHost: 'referrerHost',
+  campaignSource: 'campaignSource',
+  campaignMedium: 'campaignMedium',
+  campaignName: 'campaignName',
+  searchTerm: 'searchTerm',
+  countryCode: 'countryCode',
+  city: 'city',
+  deviceType: 'deviceType',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.ReadingPlanScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -513,6 +530,22 @@ exports.Prisma.PlaylistMediaOrderByRelevanceFieldEnum = {
   mediaId: 'mediaId'
 };
 
+exports.Prisma.AnalyticsEventOrderByRelevanceFieldEnum = {
+  id: 'id',
+  visitorHash: 'visitorHash',
+  sessionHash: 'sessionHash',
+  pagePath: 'pagePath',
+  source: 'source',
+  referrerHost: 'referrerHost',
+  campaignSource: 'campaignSource',
+  campaignMedium: 'campaignMedium',
+  campaignName: 'campaignName',
+  searchTerm: 'searchTerm',
+  countryCode: 'countryCode',
+  city: 'city',
+  deviceType: 'deviceType'
+};
+
 exports.Prisma.ReadingPlanOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name',
@@ -728,6 +761,7 @@ exports.Prisma.ModelName = {
   MediaAsset: 'MediaAsset',
   MediaPlaylist: 'MediaPlaylist',
   PlaylistMedia: 'PlaylistMedia',
+  AnalyticsEvent: 'AnalyticsEvent',
   ReadingPlan: 'ReadingPlan',
   ReadingPlanItem: 'ReadingPlanItem',
   Bookmark: 'Bookmark',

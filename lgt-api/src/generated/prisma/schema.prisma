@@ -240,6 +240,30 @@ model PlaylistMedia {
   @@index([mediaId])
 }
 
+model AnalyticsEvent {
+  id             String   @id @default(cuid())
+  visitorHash    String?  @db.VarChar(64)
+  sessionHash    String?  @db.VarChar(64)
+  pagePath       String   @db.VarChar(500)
+  source         String   @db.VarChar(120)
+  referrerHost   String?  @db.VarChar(255)
+  campaignSource String?  @db.VarChar(120)
+  campaignMedium String?  @db.VarChar(120)
+  campaignName   String?  @db.VarChar(160)
+  searchTerm     String?  @db.VarChar(255)
+  countryCode    String?  @db.VarChar(8)
+  city           String?  @db.VarChar(120)
+  deviceType     String   @db.VarChar(20)
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([source, createdAt])
+  @@index([pagePath, createdAt])
+  @@index([countryCode, createdAt])
+  @@index([visitorHash, createdAt])
+  @@index([sessionHash, createdAt])
+}
+
 model ReadingPlan {
   id          String            @id @default(cuid())
   name        String

@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import {
-  contentPerformance,
-  dashboardMetrics,
-  trafficSources,
-  type MediaItem,
-} from "@/features/dashboard/content";
+import { type MediaItem } from "@/features/dashboard/content";
 import { SmartLink } from "@/components/home/smart-link";
+import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
 
 type MediaKind = "audio" | "video" | "image";
 type UploadItem = { id: string; name: string; type: MediaKind; size: string; file: File };
@@ -34,7 +30,6 @@ export function DashboardPage() {
   const [dragging, setDragging] = useState(false);
   const [query, setQuery] = useState("");
   const [mediaFilter, setMediaFilter] = useState("All media");
-  const [period, setPeriod] = useState("Last 30 days");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [storedMedia, setStoredMedia] = useState<StoredMedia[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -47,6 +42,7 @@ export function DashboardPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
   const [workspaceError, setWorkspaceError] = useState("");
+  const [workspaceNotice, setWorkspaceNotice] = useState("");
   const [savingPlaylist, setSavingPlaylist] = useState(false);
 
   useEffect(() => {
@@ -148,6 +144,7 @@ export function DashboardPage() {
       setPlaylistMediaIds((current) => [...new Set([...newlyUploaded.map((item) => item.id), ...current])]);
       setUploads([]);
       setUploadProgress("");
+      setWorkspaceNotice(`${newlyUploaded.length} file${newlyUploaded.length === 1 ? " was" : "s were"} uploaded and selected for “${playlistTitle.trim() || "your new playlist"}”. Save the playlist below to publish the selection.`);
     } catch (error) {
       setWorkspaceError(error instanceof Error ? error.message : "Upload failed. Try again.");
     } finally {
@@ -169,6 +166,7 @@ export function DashboardPage() {
       const saved = result as Playlist;
       setPlaylists((current) => [saved, ...current.filter((playlist) => playlist.id !== saved.id)]);
       selectPlaylist(saved);
+      setWorkspaceNotice(`“${saved.title}” is saved with ${saved.mediaIds.length} file${saved.mediaIds.length === 1 ? "" : "s"}. It is available in the public playlist library.`);
     } catch (error) {
       setWorkspaceError(error instanceof Error ? error.message : "Unable to save playlist.");
     } finally {
@@ -183,6 +181,7 @@ export function DashboardPage() {
     setPlaylistDescription("");
     setPlaylistMediaIds([]);
     setReplaceExisting(false);
+    setWorkspaceNotice("New playlist selected. Enter its title, upload media, then save the playlist below.");
   }
 
   function onDrop(event: DragEvent<HTMLLabelElement>) {
@@ -229,62 +228,16 @@ export function DashboardPage() {
             <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">Organize ministry media and get a clearer picture of how visitors engage with your content.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <label className="sr-only" htmlFor="period-filter">Report period</label>
-            <select id="period-filter" value={period} onChange={(event) => setPeriod(event.target.value)} className="rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-700 shadow-sm focus:border-emerald-700">
-              <option>Last 7 days</option><option>Last 30 days</option><option>Last 90 days</option>
-            </select>
             <button type="button" onClick={() => inputRef.current?.click()} className="button-primary px-4 py-2.5 text-sm">＋ Add media</button>
           </div>
         </div>
 
-        <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-950" role="note">
-          <span aria-hidden="true" className="mt-0.5">ⓘ</span>
-          <p><strong>Analytics preview.</strong> Traffic and performance figures are sample data. Uploaded media and playlists are saved to the ministry media library and can be published in the sermon archive.</p>
-        </div>
-
-        <section aria-label="Performance summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {dashboardMetrics.map((metric, index) => (
-            <article key={metric.label} className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-stone-600">{metric.label}</p>
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-50 text-emerald-800" aria-hidden="true">{["↗", "▷", "♡", "◷"][index]}</span>
-              </div>
-              <p className="mt-4 text-3xl font-semibold tracking-tight text-emerald-950">{metric.value}</p>
-              <p className={`mt-2 text-xs font-semibold ${metric.tone === "watch" ? "text-amber-700" : "text-emerald-700"}`}>{metric.change}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="mt-5 grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
-          <article className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#a87923]">Audience trend · {period.toLowerCase()}</p><h2 className="mt-2 text-lg font-semibold text-emerald-950">Visitor activity</h2></div>
-              <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600">Sample report</span>
-            </div>
-            <div className="mt-7 flex h-44 items-end gap-2 border-b border-stone-200 px-1 sm:gap-3" role="img" aria-label="Illustrative visitor activity chart">
-              {[34, 49, 39, 61, 48, 72, 57, 68, 84, 62, 77, 93, 71, 82, 64, 96, 76, 88, 67, 79, 100, 74, 89, 68, 80, 94, 71, 85].map((height, index) => (
-                <div key={index} className="group relative flex h-full flex-1 items-end"><div style={{ height: `${height}%` }} className={`w-full rounded-t-sm ${index > 23 ? "bg-amber-500" : "bg-emerald-700/75"} transition-colors group-hover:bg-emerald-900`} /></div>
-              ))}
-            </div>
-            <div className="mt-2 flex justify-between text-[11px] text-stone-400"><span>30 days ago</span><span>Today</span></div>
-          </article>
-
-          <article className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#a87923]">Discovery</p><h2 className="mt-2 text-lg font-semibold text-emerald-950">Traffic sources</h2>
-            <div className="mt-6 space-y-5">
-              {trafficSources.map((source) => (
-                <div key={source.label}>
-                  <div className="mb-2 flex justify-between gap-3 text-sm"><span className="font-medium text-stone-700">{source.label}</span><span className="text-stone-500">{source.value} <span className="text-stone-400">({source.percent}%)</span></span></div>
-                  <div className="h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-emerald-700" style={{ width: `${source.percent}%` }} /></div>
-                </div>
-              ))}
-            </div>
-          </article>
-        </section>
+        <AnalyticsPanel />
 
         <section className="mt-5 grid gap-5 xl:grid-cols-[0.85fr_1.15fr]">
           <article className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#a87923]">Upload studio</p><h2 className="mt-2 text-lg font-semibold text-emerald-950">Add audio, video, or images</h2><p className="mt-1 text-sm text-stone-500">Up to 1 GB per file</p></div><span className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">{uploads.length} selected</span></div>
+            <p className="mt-4 rounded-lg bg-emerald-50/70 p-3 text-xs leading-5 text-emerald-950">Uploads are automatically selected for <strong>{playlistTitle.trim() || "your new playlist"}</strong>. To make a video playlist, create one below, upload your videos, and save the playlist.</p>
             <label onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`mt-5 flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-5 py-6 text-center transition ${dragging ? "border-emerald-700 bg-emerald-50" : "border-stone-300 bg-stone-50/70 hover:border-emerald-700 hover:bg-emerald-50/50"}`}>
               <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-xl text-emerald-800 shadow-sm" aria-hidden="true">↑</span>
               <span className="mt-3 text-sm font-semibold text-emerald-950">Drop media here or <span className="text-emerald-700 underline underline-offset-2">browse files</span></span>
@@ -303,6 +256,7 @@ export function DashboardPage() {
               <button type="button" disabled={uploading} onClick={() => void uploadFiles()} className="button-primary mt-2 w-full px-4 py-2.5 text-sm disabled:cursor-wait disabled:opacity-60">{uploading ? "Uploading…" : "Upload selected files"}</button>
             </div>}
             {workspaceError && <p role="alert" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{workspaceError}</p>}
+            {workspaceNotice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm leading-6 text-emerald-950">{workspaceNotice} <a href="#playlist-editor" className="font-semibold underline underline-offset-2">Open playlist editor</a></p>}
           </article>
 
           <article className="min-w-0 rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
@@ -316,7 +270,7 @@ export function DashboardPage() {
         </section>
 
         <section className="mt-5 grid gap-5 xl:grid-cols-[0.75fr_1.25fr]">
-          <article className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
+          <article id="playlist-editor" className="rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#a87923]">Playlist editor</p><h2 className="mt-2 text-lg font-semibold text-emerald-950">Organize the sermon archive</h2></div><button type="button" onClick={startNewPlaylist} className="rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">New playlist</button></div>
             <label className="mt-5 block text-xs font-semibold text-stone-600" htmlFor="playlist-existing">Choose playlist</label>
             <select id="playlist-existing" value={activePlaylistId} onChange={(event) => { const playlist = playlists.find((item) => item.id === event.target.value); if (playlist) selectPlaylist(playlist); else startNewPlaylist(); }} className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm">
@@ -341,10 +295,6 @@ export function DashboardPage() {
           </article>
         </section>
 
-        <section className="mt-5 rounded-xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#a87923]">Most visited</p><h2 className="mt-2 text-lg font-semibold text-emerald-950">Popular pages</h2></div><span className="text-xs text-stone-500">Sample data · {period.toLowerCase()}</span></div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{contentPerformance.map((item, index) => <article key={item.page} className="rounded-lg border border-stone-100 bg-stone-50/70 p-4"><p className="text-xs font-semibold text-stone-400">0{index + 1} · {item.page}</p><h3 className="mt-2 truncate text-sm font-semibold text-emerald-950">{item.title}</h3><div className="mt-4 flex items-end justify-between"><div><p className="text-[10px] uppercase tracking-wider text-stone-400">Visitors</p><p className="mt-1 text-lg font-semibold text-emerald-900">{item.visitors}</p></div><div className="text-right"><p className="text-[10px] uppercase tracking-wider text-stone-400">Engagement</p><p className="mt-1 text-sm font-semibold text-stone-700">{item.engagement}</p></div></div></article>)}</div>
-        </section>
         <footer className="py-6 text-center text-xs text-stone-400">The Living God Tabernacle · Media workspace</footer>
       </div>
     </main>

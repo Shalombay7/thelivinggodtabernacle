@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { VisitorNotifications } from "@/components/home/visitor-notifications";
+import { PageViewTracker } from "@/components/home/page-view-tracker";
 import { SiteThemeProvider } from "@/components/home/site-theme";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
@@ -60,6 +61,7 @@ export default function RootLayout({
         <SiteThemeProvider>
           {children}
           <VisitorNotifications />
+          <PageViewTracker />
         </SiteThemeProvider>
       </body>
     </html>

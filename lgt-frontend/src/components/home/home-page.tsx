@@ -1,6 +1,7 @@
 import type { ApiResponse } from "@/features/home/types";
 import { AboutSection } from "@/components/home/about-section";
 import { ChurchMotto } from "@/components/home/church-motto";
+import { QuestionsAnswersCard } from "@/components/home/questions-answers-card";
 import { ConnectSection } from "@/components/home/connect-section";
 import { HeroSection } from "@/components/home/hero-section";
 import { MinistriesSection } from "@/components/home/ministries-section";
@@ -24,6 +25,7 @@ export function HomePage({ data, usingFallback }: HomePageProps) {
         <StatusBanners liveNow={data.about.liveNow} usingFallback={usingFallback} />
         <HeroSection data={data} />
         <ChurchMotto />
+        <QuestionsAnswersCard />
         <AboutSection data={data} />
         <MinistriesSection modules={data.modules} />
         <ConnectSection churchInfo={data.churchInfo} />

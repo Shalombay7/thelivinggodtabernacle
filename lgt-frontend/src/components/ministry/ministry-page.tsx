@@ -21,6 +21,7 @@ export function MinistryPage({ page, sourceEntry }: MinistryPageProps) {
   const archiveItems = allSourceArchive.filter((entry) =>
     collectionPrefixes[page.slug]?.some((prefix) => entry.appPath.startsWith(prefix)),
   );
+  const questionItems = allSourceArchive.filter((entry) => entry.appPath.startsWith("/questions/"));
 
   return (
     <main id="main-content" className="min-h-screen bg-[var(--color-surface)] text-[var(--color-ink)]">
@@ -89,7 +90,28 @@ export function MinistryPage({ page, sourceEntry }: MinistryPageProps) {
           </div>
         </section>
 
-        <section className="mt-6 grid gap-5 lg:grid-cols-[1fr_20rem]">
+        {page.slug === "questions" ? (
+          <section className="professional-panel mt-6 p-6 sm:p-8" aria-labelledby="question-library-title">
+            <p className="eyebrow">Full answers from the legacy archive</p>
+            <h2 id="question-library-title" className="mt-2 font-[family-name:var(--font-heading)] text-3xl text-[var(--color-primary)] sm:text-4xl">Browse Bible questions</h2>
+            <p className="mt-3 max-w-3xl text-base leading-7 text-[var(--color-muted)]">Open a question to read its complete archived answer. Each page keeps the original teaching text together for careful reading.</p>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {questionItems.map((entry) => (
+                <article key={entry.appPath} className="section-card-soft flex h-full flex-col rounded-lg p-5">
+                  <h3 className="font-[family-name:var(--font-heading)] text-xl leading-snug text-[var(--color-primary)]">{entry.title}</h3>
+                  <p className="mt-3 flex-1 text-sm leading-7 text-[var(--color-muted)]">
+                    {entry.excerpt?.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&hellip;|&#8230;/gi, "…").replace(/&#8217;|&rsquo;/gi, "’").replace(/&#8216;|&lsquo;/gi, "‘").replace(/&#8220;|&ldquo;/gi, "“").replace(/&#8221;|&rdquo;/gi, "”").replace(/&#038;|&amp;/gi, "&").replace(/&quot;|&#34;/gi, "\"").replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, " ").trim() || "Open the full question and archived answer."}
+                  </p>
+                  <SmartLink href={entry.appPath} className="interactive-link mt-4 inline-flex min-h-11 items-center font-semibold">
+                    Read the full answer <span className="ml-2" aria-hidden="true">→</span>
+                  </SmartLink>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {page.slug !== "questions" ? <section className="mt-6 grid gap-5 lg:grid-cols-[1fr_20rem]">
           <div className="grid gap-5">
             {page.sections.map((section) => (
               <article
@@ -126,7 +148,7 @@ export function MinistryPage({ page, sourceEntry }: MinistryPageProps) {
               ))}
             </div>
           </aside>
-        </section>
+        </section> : null}
         {archiveItems.length > 0 ? (
           <section className="professional-panel mt-6 p-5 sm:p-7" aria-labelledby="collection-index-title">
             <p className="eyebrow">Explore the archive</p>

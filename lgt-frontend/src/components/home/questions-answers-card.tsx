@@ -3,7 +3,7 @@ import { sourceArchive } from "@/features/ministry/archive-data";
 
 const featuredQuestions = sourceArchive
   .filter((entry) => entry.appPath.startsWith("/questions/") && entry.appPath !== "/questions/questions-answers")
-  .slice(0, 4);
+  .slice(-4);
 
 export function QuestionsAnswersCard() {
   return (

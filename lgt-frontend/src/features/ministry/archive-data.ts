@@ -1,4 +1,5 @@
 import archiveJson from "./archive-content.json";
+import { question611015m } from "./question-61-1015m";
 
 export type ArchiveTrack = {
   title: string;
@@ -18,7 +19,7 @@ export type SourceArchiveEntry = {
   audioTracks?: ArchiveTrack[];
 };
 
-export const sourceArchive = archiveJson as SourceArchiveEntry[];
+export const sourceArchive = [...(archiveJson as SourceArchiveEntry[]), question611015m];
 
 const sourceArchiveByPath = new Map(
   sourceArchive.map((entry) => [entry.appPath.replace(/\/+$/, "") || "/", entry]),

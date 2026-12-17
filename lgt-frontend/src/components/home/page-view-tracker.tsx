@@ -60,5 +60,32 @@ export function PageViewTracker() {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    if (!pathname || pathname.startsWith("/dashboard") || pathname.startsWith("/api/")) return;
+
+    let visitorId: string;
+    let sessionId: string;
+    try {
+      visitorId = storageId(window.localStorage, VISITOR_KEY);
+      sessionId = storageId(window.sessionStorage, SESSION_KEY);
+    } catch {
+      return;
+    }
+
+    const heartbeat = () => {
+      void fetch("/api/analytics/presence", {
+        method: "POST",
+        credentials: "same-origin",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pagePath: window.location.pathname, visitorId, sessionId }),
+      }).catch(() => undefined);
+    };
+
+    heartbeat();
+    const interval = window.setInterval(heartbeat, 30_000);
+    return () => window.clearInterval(interval);
+  }, [pathname]);
+
   return null;
 }

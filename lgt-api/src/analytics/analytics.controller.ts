@@ -23,6 +23,8 @@ type TrackPayload = {
   campaignName?: unknown;
 };
 
+let lastPresenceCleanupAt = 0;
+
 function boundedString(value: unknown, max: number) {
   if (typeof value !== 'string') return null;
   const normalized = value.trim().replace(/[\u0000-\u001f\u007f]/g, ' ');
@@ -131,11 +133,43 @@ export class PublicAnalyticsController {
       },
     });
   }
+
+  @Post('presence')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async presence(@Body() body: TrackPayload, @Req() request: Request) {
+    const pagePath = boundedString(body?.pagePath, 500);
+    const visitorHash = hashIdentifier(body?.visitorId);
+    const sessionHash = hashIdentifier(body?.sessionId);
+    if (!pagePath || !pagePath.startsWith('/') || pagePath.startsWith('//') ||
+      pagePath.startsWith('/api/') || pagePath.startsWith('/dashboard') || !visitorHash || !sessionHash) return;
+    if (deviceType(request.header('user-agent') ?? '') === 'bot') return;
+
+    await this.prisma.$executeRaw`
+      INSERT INTO ActiveVisitor (sessionHash, visitorHash, pagePath, lastSeen)
+      VALUES (${sessionHash}, ${visitorHash}, ${pagePath}, NOW())
+      ON DUPLICATE KEY UPDATE visitorHash = VALUES(visitorHash), pagePath = VALUES(pagePath), lastSeen = NOW()
+    `;
+    if (Date.now() - lastPresenceCleanupAt > 60 * 60 * 1000) {
+      lastPresenceCleanupAt = Date.now();
+      await this.prisma.$executeRaw`DELETE FROM ActiveVisitor WHERE lastSeen < NOW() - INTERVAL 1 DAY`;
+    }
+  }
 }
 
 @Controller('admin')
 export class AdminAnalyticsController {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Get('analytics/online')
+  async online() {
+    const cutoff = new Date(Date.now() - 5 * 60 * 1000);
+    const [row] = await this.prisma.$queryRaw<Array<{ visitors: bigint; sessions: bigint }>>`
+      SELECT COUNT(DISTINCT visitorHash) AS visitors, COUNT(*) AS sessions
+      FROM ActiveVisitor
+      WHERE lastSeen >= ${cutoff}
+    `;
+    return { visitors: Number(row?.visitors ?? 0), sessions: Number(row?.sessions ?? 0), asOf: new Date().toISOString() };
+  }
 
   @Get('analytics')
   async report(@Query('days') rawDays: string | undefined) {

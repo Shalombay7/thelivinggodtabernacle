@@ -264,6 +264,16 @@ model AnalyticsEvent {
   @@index([sessionHash, createdAt])
 }
 
+model ActiveVisitor {
+  sessionHash String   @id @db.VarChar(64)
+  visitorHash String   @db.VarChar(64)
+  pagePath    String   @db.VarChar(500)
+  lastSeen    DateTime @default(now())
+
+  @@index([lastSeen])
+  @@index([visitorHash, lastSeen])
+}
+
 model ReadingPlan {
   id          String            @id @default(cuid())
   name        String

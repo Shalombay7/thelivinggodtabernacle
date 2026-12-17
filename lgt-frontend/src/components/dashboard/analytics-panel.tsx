@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 type CountRow = { label: string; views: number };
 type CampaignRow = { source: string; medium: string; name: string; views: number };
 type DayRow = { day: string; views: number };
+type OnlineReport = { visitors: number; sessions: number; asOf: string };
 type Report = {
   days: number;
   pageViews: number;
@@ -52,6 +53,7 @@ export function AnalyticsPanel() {
   const [notice, setNotice] = useState("");
   const [resetting, setResetting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [online, setOnline] = useState<OnlineReport | null>(null);
 
   const refresh = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -71,6 +73,23 @@ export function AnalyticsPanel() {
       .finally(() => setLoading(false));
     return () => controller.abort();
   }, [days, reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+    const loadOnline = () => {
+      fetch("/api/admin/analytics/online", { credentials: "same-origin", cache: "no-store", signal: controller.signal })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Online visitor count is unavailable.");
+          return response.json() as Promise<OnlineReport>;
+        })
+        .then((data) => { if (!cancelled) setOnline(data); })
+        .catch(() => undefined);
+    };
+    loadOnline();
+    const interval = window.setInterval(loadOnline, 30_000);
+    return () => { cancelled = true; controller.abort(); window.clearInterval(interval); };
+  }, []);
 
   async function resetAnalytics() {
     if (!window.confirm("Clear all recorded website traffic? This permanently deletes analytics events, including visitor, source, campaign, keyword, and location reports.")) return;
@@ -110,6 +129,14 @@ export function AnalyticsPanel() {
           <button type="button" onClick={() => void resetAnalytics()} disabled={resetting || loading || totalViews === 0} className="rounded-lg border border-rose-200 px-3 py-2.5 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50">{resetting ? "Resetting…" : "Reset analytics"}</button>
         </div>
       </div>
+
+      <article className="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between" aria-live="polite">
+        <div className="flex items-center gap-3">
+          <span className="relative flex h-3 w-3" aria-hidden="true"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" /><span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-600" /></span>
+          <div><h3 className="font-semibold text-emerald-950">Online now</h3><p className="text-sm text-emerald-900/75">Visitors active in the last 5 minutes</p></div>
+        </div>
+        <p className="text-3xl font-semibold tabular-nums text-emerald-950">{online ? numberFormat.format(online.visitors) : "—"} <span className="text-sm font-medium">{online?.visitors === 1 ? "visitor" : "visitors"}</span></p>
+      </article>
 
       {error ? <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">{error}</p> : null}
       {notice ? <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{notice}</p> : null}
